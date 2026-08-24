@@ -1,5 +1,8 @@
 FROM node:20-alpine
 
+# Install OpenSSL yang dibutuhkan oleh Prisma di Alpine Linux
+RUN apk add --no-cache openssl libc6-compat
+
 WORKDIR /app
 
 COPY package*.json ./
@@ -10,5 +13,5 @@ RUN npx prisma generate
 
 COPY . .
 
-EXPOSE 8000
-CMD ["sh", "-c", "npx prisma db push && node prisma/seed.js && node src/server.js"]
+EXPOSE 8080
+CMD ["npm", "run", "start"]

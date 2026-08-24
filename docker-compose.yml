@@ -1,47 +1,37 @@
-version: "3.8"
+version: '3.8'
 
 services:
-  mysqldb:
+  # 1. The Database for Kenny's Backend
+  db:
     image: mysql:8.0
-    container_name: scandago_db
-    restart: always
     environment:
-      MYSQL_ROOT_PASSWORD:
-      MYSQL_DATABASE: scandago_db
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: scanandgo
     ports:
       - "3306:3306"
-    volumes:
-      - mysql_data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
 
-  backend:
-    build: ./backend
-    container_name: scandago_backend
-    restart: always
+  # 2. Your Python AI Trust Engine
+  ai-service:
+    build: ./ai-service
     ports:
       - "8000:8000"
-    environment:
-      PORT: 8000
-      DATABASE_URL: "mysql://root:@localhost:3306/scandago_db"
-      AI_ENDPOINT_URL: "https://your-hf-space.hf.space/predict"
-    depends_on:
-      mysqldb:
-        condition: service_healthy
 
+  # 3. Kenny's Node.js Commerce Engine
+  backend:
+    build: ./backend
+    ports:
+      - "8080:8080" # (Assuming 8080, adjust if Kenny used a different port)
+    environment:
+      - DATABASE_URL=mysql://root:rootpassword@db:3306/scanandgo
+      - AI_ENDPOINT_URL=http://ai-service:8000/api/v1/transactions/test/verify
+    depends_on:
+      - db
+      - ai-service
+
+  # 4. The Customer Smartphone UI
   frontend:
     build: ./frontend
-    container_name: scandago_frontend
-    restart: always
     ports:
       - "3000:3000"
-    environment:
-      - VITE_API_BASE_URL=http://localhost:8000
     depends_on:
       - backend
-
-volumes:
-  mysql_data:
