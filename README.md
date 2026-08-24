@@ -1,87 +1,62 @@
-# 🛒 Scan & Go — Self-Checkout & AI Verification
+Panduan Penggunaan Proyek Scan & Go
+Sistem Kasir Mandiri Ritel Pintar dengan Mesin Verifikasi AI
 
-Platform self-checkout berbasis web yang menggabungkan pemindaian barcode dengan verifikasi visual AI untuk meminimalkan antrean kasir dan mencegah *retail shrinkage*.
+Deskripsi Proyek
+Scan & Go adalah purwarupa sistem kasir mandiri berbasis arsitektur layanan mikro (microservices). Sistem ini menggunakan model kecerdasan buatan (YOLO11 dan Cosine Similarity dengan PyTorch) untuk memverifikasi kecocokan antara barang fisik yang difoto oleh pelanggan dengan data barang yang ada di dalam keranjang belanja.
 
----
+Tujuan utama sistem ini adalah untuk mencegah kecurangan secara otomatis. Jika barang fisik tidak sesuai dengan keranjang, sistem kecerdasan buatan akan menolak transaksi dan memberikan status peringatan risiko tinggi (High Risk).
 
-## 🚀 Panduan Instalasi & Evaluasi
+Arsitektur Sistem
+Proyek ini berjalan sepenuhnya di dalam Docker dengan empat layanan utama:
 
-### 📋 Prasyarat
+Antarmuka Pengguna (Frontend): React/Vite (Port 3000)
 
-Pastikan perangkat Anda telah terpasang:
-* [Node.js](https://nodejs.org/) (v18+) & `npm`
-* [Git](https://git-scm.com/)
-* [Docker Desktop](https://www.docker.com/products/docker-desktop/) *(Direkomendasikan)* atau [MySQL Server](https://www.mysql.com/)
+Sistem Belakang (Backend): Node.js, Express, Prisma ORM (Port 8080)
 
----
+Layanan AI: Python, FastAPI, Ultralytics YOLO11 (Port 8000)
 
-### Opsi A: Menjalankan via Docker (Paling Praktis) - Still not working
+Basis Data: MySQL 8.0 (Port 3306)
 
-Menjalankan seluruh layanan (Frontend, Backend, dan MySQL Database) secara bersamaan:
+Persyaratan Sistem
+Pastikan komputer Anda sudah terpasang program Docker Desktop dan memiliki sisa kapasitas penyimpanan minimal 10 hingga 15 GB untuk memproses data kecerdasan buatan.
 
-```bash
-# 1. Clone repositori
-git clone https://github.com/your-username/scan-and-go.git
-cd scan-and-go
+Langkah-Langkah Instalasi
 
-# 2. Jalankan semua container
+Unduh kode dari repositori dan masuk ke dalam direktori proyek:
+git clone [https://github.com/NathanaelSetiorahardjo/ScanAndGo-AI-Integrated.git]
+cd ScanAndGo
+
+Bangun dan jalankan layanan Docker. Jalankan perintah berikut di terminal utama. Proses pertama kali akan memakan waktu untuk mengunduh pustaka kecerdasan buatan. Biarkan terminal ini tetap menyala:
 docker compose up --build
-Akses Layanan:
 
-🌐 Frontend UI: http://localhost:5173
+Sinkronisasi dan pengisian basis data. Setelah log di terminal menunjukkan bahwa seluruh server telah berjalan, buka jendela terminal baru dan jalankan dua perintah berikut secara berurutan untuk memasukkan data katalog produk:
+docker exec -it scanandgo-backend-1 npx prisma db push
+docker exec -it scanandgo-backend-1 node prisma/seed.js
 
-⚙️ Backend API: http://localhost:8000
+Panduan Pengujian Sistem
 
-🗄️ MySQL Database: localhost:3306
+Buka peramban (browser) dan akses aplikasi pada alamat: http://localhost:3000
 
----
-``` 
+Pada bagian demo produk, tambahkan barang ke dalam keranjang (contoh: aqua).
 
-### Opsi B: Menjalankan Manual (Local Dev)
+Pastikan nama item di keranjang belanja tertulis sama persis dengan katalog (yaitu: aqua).
 
+Tekan tombol "Ambil Foto Fisik Keranjang" untuk mengambil atau mengunggah foto barang acuan.
 
+Tekan tombol "Verifikasi AI & Lanjut Bayar".
 
-1. Persiapan Database
-Nyalakan MySQL lokal Anda, atau nyalakan database via container Docker:
+Skenario Hasil Verifikasi AI:
 
-```
-Bash
-docker compose up -d mysqldb
-```
+Diverifikasi (Risiko Rendah): Akan muncul jika foto botol Aqua secara fisik sesuai dengan keranjang belanja yang berisi produk aqua.
 
-2. Konfigurasi & Jalankan Backend
-Masuk ke direktori backend:
-```
+Ditolak (Risiko Tinggi): Akan muncul jika Anda memasukkan produk aqua ke keranjang, namun memfoto barang lain. Sistem akan mendeteksi ketidaksesuaian (Kecocokan 0%) dan transaksi akan dihentikan untuk pengecekan staf.
 
-Bash
-cd backend
-npm install
-```
-Buat file .env di folder backend/:
-```
+Teknologi yang Digunakan
 
-Code snippet
-PORT=8000
-DATABASE_URL="mysql://root:password123@localhost:3306/scandago_db"
-AI_ENDPOINT_URL="https://your-hf-space.hf.space/predict"
-```
-Sinkronisasi tabel dan isi katalog produk awal:
-```
-Bash
-npx prisma db push
-npm run db:seed
-```
-Jalankan server backend:
-```
-Bash
-npm run dev
-```
-3. Konfigurasi & Jalankan Frontend
-Buka terminal baru lalu masuk ke direktori frontend:
-```
-Bash
-cd ../frontend
-npm install
-npm run dev
-```
-Buka URL http://localhost:5173 di browser Anda.
+Kecerdasan Buatan: Python 3.10, PyTorch, Ultralytics YOLO11, FastAPI
+
+Sistem Belakang: Node.js, Express.js, Prisma ORM, MySQL
+
+Antarmuka Pengguna: Vite, React/Next.js
+
+Infrastruktur Operasional: Docker, Docker Compose
