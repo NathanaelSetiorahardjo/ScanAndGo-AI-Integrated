@@ -11,7 +11,7 @@
 
 ---
 
-## 🎯 Fitur Utama
+## Fitur Utama
 
 - ✅ **Scan Barcode** — Gunakan kamera smartphone untuk memindai barcode produk.
 - ✅ **Keranjang Belanja** — Tambah, ubah, atau hapus item dengan mudah.
@@ -21,6 +21,45 @@
 - ✅ **Dockerized** — Jalankan seluruh sistem dengan satu perintah `docker-compose up`.
 
 ---
+
+## ❓ Tentang Scan & Go
+
+### Apa itu Scan & Go?
+**Scan & Go** adalah sistem kasir mandiri berbasis smartphone untuk ritel skala kecil dan menengah. Pelanggan dapat memindai barcode produk menggunakan ponsel, membayar secara digital, dan menyelesaikan verifikasi transaksi berbantuan AI — tanpa harus mengantre di kasir konvensional.
+
+### Mengapa Scan & Go dibuat?
+- **Untuk pelanggan:** Mengantre untuk membeli satu atau dua barang memakan waktu lebih lama daripada proses berbelanja itu sendiri.
+- **Untuk pemilik toko:** Kios self-checkout khusus mahal dan membutuhkan ruang tambahan.
+- **Kesenjangan yang ada:** Toko kecil dan menengah membutuhkan solusi murah dan terpercaya yang bisa bekerja dengan infrastruktur yang sudah ada.
+
+> **Scan & Go mengubah smartphone pelanggan menjadi perangkat kasir.**
+
+### Bagaimana cara kerja AI?
+AI **TIDAK** dilatih untuk mengenali semua produk di dunia. Sebaliknya, AI berfungsi sebagai **Lapisan Verifikasi Transaksi**:
+
+1. **Barcode** memberi tahu sistem *apa* yang diklaim pelanggan telah dibeli.
+2. **Pelanggan mengambil foto** barang fisik.
+3. **Model YOLO** mendeteksi dan memotong (crop) produk dari foto.
+4. **Model embedding** mengubah gambar hasil crop menjadi vektor angka.
+5. **Cosine similarity** membandingkan vektor tersebut dengan gambar referensi di database.
+6. **Skor risiko** dihasilkan — **RENDAH**, **SEDANG**, atau **TINGGI**.
+
+### Apa bedanya dengan self-checkout biasa?
+| Aspek | Self-Checkout Biasa | Scan & Go |
+|-------|---------------------|-----------|
+| Perangkat Keras | Kios khusus, pemindai | Smartphone pelanggan |
+| Infrastruktur | Ruang tambahan, tag RFID | Barcode yang sudah ada |
+| Biaya | Tinggi (hardware + perawatan) | Rendah (software saja) |
+| Peran AI | (Sering tidak ada) | Verifikasi transaksi visual |
+| Skalabilitas | Tambah produk → butuh hardware baru | Cukup tambah gambar referensi |
+
+### Apa keterbatasannya?
+- **Model embedding** (`yolo11n-cls.pt`) tidak dilatih khusus untuk kemiripan produk ritel — model ini dirancang untuk klasifikasi objek umum. Akibatnya, beberapa false positive dapat terjadi pada gambar dengan kontras visual tinggi (misalnya poster dengan teks tebal dan logo).
+- **Gambar referensi** bersifat statis — menambah produk baru memerlukan upload gambar referensi dan regenerasi embedding (tidak perlu retraining, tapi memerlukan langkah manual).
+- **Sensitif terhadap lingkungan** — pencahayaan, sudut kamera, dan objek yang saling menutupi dapat mempengaruhi deteksi dan skor similarity.
+- **Siap demo, belum siap produksi** — sistem saat ini dioptimalkan untuk demonstrasi dan mungkin memerlukan penguatan lebih lanjut untuk deployment nyata.
+
+> **Rencana pengembangan ke depan:** Ganti `yolo11n-cls.pt` dengan CLIP atau DINOv2 untuk diskriminasi visual yang lebih baik, implementasikan pembuatan embedding otomatis untuk produk baru; tambahkan filter anti-false-positive yang lebih robust.
 
 ## 🧠 Arsitektur Sistem
 
@@ -187,7 +226,7 @@ ScanAndGo-AI-Integrated/
 
 ## 📝 Lisensi
 
-Proyek ini dikembangkan untuk kompetisi **COMPFEST 18 AIC 2026** oleh tim WKYM-Means. Hak cipta dilindungi undang-undang.
+Proyek ini dikembangkan untuk kompetisi **COMPFEST 18 AIC 2026** oleh tim WKYM-Means.
 
 ---
 
