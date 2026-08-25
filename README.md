@@ -1,62 +1,203 @@
-Panduan Penggunaan Proyek Scan & Go
-Sistem Kasir Mandiri Ritel Pintar dengan Mesin Verifikasi AI
+# Scan & Go — AI-Powered Smart Self-Checkout
 
-Deskripsi Proyek
-Scan & Go adalah purwarupa sistem kasir mandiri berbasis arsitektur layanan mikro (microservices). Sistem ini menggunakan model kecerdasan buatan (YOLO11 dan Cosine Similarity dengan PyTorch) untuk memverifikasi kecocokan antara barang fisik yang difoto oleh pelanggan dengan data barang yang ada di dalam keranjang belanja.
+[![Docker](https://img.shields.io/badge/Docker-Enabled-2496ED?logo=docker)](https://www.docker.com/)
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python)](https://python.org)
+[![Node.js](https://img.shields.io/badge/Node.js-18+-339933?logo=node.js)](https://nodejs.org)
+[![React](https://img.shields.io/badge/React-18+-61DAFB?logo=react)](https://reactjs.org)
 
-Tujuan utama sistem ini adalah untuk mencegah kecurangan secara otomatis. Jika barang fisik tidak sesuai dengan keranjang, sistem kecerdasan buatan akan menolak transaksi dan memberikan status peringatan risiko tinggi (High Risk).
+**Scan & Go** adalah purwarupa sistem kasir mandiri berbasis AI untuk ritel skala kecil dan menengah. Pelanggan dapat memindai barcode produk menggunakan smartphone, membayar secara digital, dan memverifikasi transaksi dengan bantuan AI tanpa harus mengantre di kasir konvensional.
 
-Arsitektur Sistem
-Proyek ini berjalan sepenuhnya di dalam Docker dengan empat layanan utama:
+> 📌 **Tagline:** *Scan. Pay. Verify. Go.*
 
-Antarmuka Pengguna (Frontend): React/Vite (Port 3000)
+---
 
-Sistem Belakang (Backend): Node.js, Express, Prisma ORM (Port 8080)
+## 🎯 Fitur Utama
 
-Layanan AI: Python, FastAPI, Ultralytics YOLO11 (Port 8000)
+- ✅ **Scan Barcode** — Gunakan kamera smartphone untuk memindai barcode produk.
+- ✅ **Keranjang Belanja** — Tambah, ubah, atau hapus item dengan mudah.
+- ✅ **AI Verification Engine** — Bandingkan foto produk fisik dengan referensi menggunakan YOLO + Cosine Similarity.
+- ✅ **Risk‑Based Decision** — Hasil verifikasi dikategorikan sebagai `LOW_RISK`, `MEDIUM_RISK`, atau `HIGH_RISK`.
+- ✅ **Simulasi Pembayaran** — Tampilan QRIS & Virtual Account untuk demo end‑to‑end.
+- ✅ **Dockerized** — Jalankan seluruh sistem dengan satu perintah `docker-compose up`.
 
-Basis Data: MySQL 8.0 (Port 3306)
+---
 
-Persyaratan Sistem
-Pastikan komputer Anda sudah terpasang program Docker Desktop dan memiliki sisa kapasitas penyimpanan minimal 10 hingga 15 GB untuk memproses data kecerdasan buatan.
+## 🧠 Arsitektur Sistem
 
-Langkah-Langkah Instalasi
+| Service | Teknologi | Port |
+|---------|-----------|------|
+| **Frontend** | React + Vite | `3000` |
+| **Backend** | Node.js + Express + Prisma | `8080` |
+| **AI Service** | Python + FastAPI + YOLO | `8000` |
+| **Database** | MySQL 8.0 | `3306` |
 
-Unduh kode dari repositori dan masuk ke dalam direktori proyek:
-git clone [https://github.com/NathanaelSetiorahardjo/ScanAndGo-AI-Integrated.git]
-cd ScanAndGo
+```
+┌─────────────────────────────────────────────────────────────┐
+│                         Browser                            │
+│                    http://localhost:3000                   │
+└───────────────────────────┬─────────────────────────────────┘
+                            │
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│                    Frontend (React + Vite)                 │
+│  - Barcode Scanner (html5‑qrcode)                         │
+│  - Cart Management                                        │
+│  - Photo Upload & AI Verification UI                      │
+└───────────────────────────┬─────────────────────────────────┘
+                            │ HTTP (API)
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│                  Backend (Node.js + Express)               │
+│  - /api/scan → Lookup product by barcode (Prisma/MySQL)   │
+│  - /api/verify → Forward image + items to AI Service     │
+└───────────────────────────┬─────────────────────────────────┘
+                            │ HTTP (AI Request)
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│                 AI Service (Python + FastAPI)              │
+│  - YOLO11n: Object detection & cropping                   │
+│  - yolo11n‑cls.pt: Visual embedding                       │
+│  - Cosine Similarity: Compare with reference images       │
+│  - Risk scoring: LOW / MEDIUM / HIGH                     │
+└─────────────────────────────────────────────────────────────┘
+```
 
-Bangun dan jalankan layanan Docker. Jalankan perintah berikut di terminal utama. Proses pertama kali akan memakan waktu untuk mengunduh pustaka kecerdasan buatan. Biarkan terminal ini tetap menyala:
-docker compose up --build
+---
 
-Sinkronisasi dan pengisian basis data. Setelah log di terminal menunjukkan bahwa seluruh server telah berjalan, buka jendela terminal baru dan jalankan dua perintah berikut secara berurutan untuk memasukkan data katalog produk:
-docker exec -it scanandgo-backend-1 npx prisma db push
-docker exec -it scanandgo-backend-1 node prisma/seed.js
+## 🛠️ Prasyarat
 
-Panduan Pengujian Sistem
+- **Docker Desktop** (minimal versi 20.10)
+- **Git**
+- **Ruang penyimpanan** minimal 10–15 GB (untuk image Docker dan dependensi AI)
+- **Node.js 18+** (hanya jika menjalankan tanpa Docker)
 
-Buka peramban (browser) dan akses aplikasi pada alamat: http://localhost:3000
+---
 
-Pada bagian demo produk, tambahkan barang ke dalam keranjang (contoh: aqua).
+## 🚀 Cara Menjalankan (Docker)
 
-Pastikan nama item di keranjang belanja tertulis sama persis dengan katalog (yaitu: aqua).
+### 1. Clone Repositori
+```bash
+git clone https://github.com/username/ScanAndGo-AI-Integrated.git
+cd ScanAndGo-AI-Integrated
+```
 
-Tekan tombol "Ambil Foto Fisik Keranjang" untuk mengambil atau mengunggah foto barang acuan.
+### 2. Build & Jalankan Semua Service
+```bash
+docker-compose up --build
+```
 
-Tekan tombol "Verifikasi AI & Lanjut Bayar".
+> ⏳ **Pertama kali build** bisa memakan waktu 10–20 menit karena mendownload PyTorch (~2 GB) dan dependensi lainnya.
 
-Skenario Hasil Verifikasi AI:
+### 3. Buka Aplikasi
+Buka browser dan akses:
+```
+http://localhost:3000
+```
 
-Diverifikasi (Risiko Rendah): Akan muncul jika foto botol Aqua secara fisik sesuai dengan keranjang belanja yang berisi produk aqua.
+### 4. (Opsional) Seeding Database — **DIANJURKAN**
+Backend menggunakan **Prisma + MySQL** sebagai sumber data produk. Agar produk tersedia untuk scan, jalankan perintah berikut setelah semua container `Up`:
 
-Ditolak (Risiko Tinggi): Akan muncul jika Anda memasukkan produk aqua ke keranjang, namun memfoto barang lain. Sistem akan mendeteksi ketidaksesuaian (Kecocokan 0%) dan transaksi akan dihentikan untuk pengecekan staf.
+```bash
+docker exec -it scanandgo-ai-integrated-backend-1 npx prisma db push
+docker exec -it scanandgo-ai-integrated-backend-1 node prisma/seed.js
+```
 
-Teknologi yang Digunakan
+Setelah seeding, produk yang tersedia: `aqua`, `indomie`, `oreo` (dan lainnya sesuai isi `seed.js`).
 
-Kecerdasan Buatan: Python 3.10, PyTorch, Ultralytics YOLO11, FastAPI
+---
 
-Sistem Belakang: Node.js, Express.js, Prisma ORM, MySQL
+## 🧪 Cara Demo / Testing
 
-Antarmuka Pengguna: Vite, React/Next.js
+### Skenario 1: Verifikasi Berhasil (LOW_RISK)
+1. Klik tombol demo **Aqua** atau **Indomie** di halaman utama.
+2. Produk masuk ke keranjang.
+3. Klik **"Ambil Foto Fisik Keranjang"** → unggah foto produk yang sesuai.
+4. Klik **"Verifikasi AI & Lanjut Bayar"**.
+5. Status akan muncul **LOW RISK (VERIFIED)** dengan skor ≥ 85%.
 
-Infrastruktur Operasional: Docker, Docker Compose
+### Skenario 2: Anomali (HIGH_RISK)
+1. Scan **Aqua** → masuk keranjang.
+2. Unggah foto **benda lain** (misal tangan, buku, atau produk berbeda).
+3. Klik verifikasi → status **HIGH RISK (FLAGGED)**.
+
+### Skenario 3: Barang Ekstra (MEDIUM_RISK)
+1. Scan **Aqua** → masuk keranjang.
+2. Unggah foto **Aqua + barang lain** (misal botol lain).
+3. Klik verifikasi → status **MEDIUM_RISK (RETAKE)** dengan pesan "barang ekstra terdeteksi".
+
+---
+
+## ⚙️ Konfigurasi Penting
+
+### Threshold Similarity (di `ai-service/app.py`)
+```python
+SIMILARITY_THRESHOLD = 0.85   # LOW_RISK jika ≥ 0.85
+RETRY_THRESHOLD = 0.70        # MEDIUM_RISK jika 0.70–0.84
+```
+
+### Filter Anti‑False‑Positive
+- **`is_likely_product()`** — menolak gambar non‑produk (poster, latar polos) berdasarkan edge density, variasi warna, dan brightness.
+- **Confidence ≥ 0.45** — YOLO hanya memproses deteksi dengan confidence tinggi.
+- **Area bounding box** — menolak objek terlalu kecil (< 5000 px²) atau terlalu besar (> 80% frame).
+
+### Data Produk (di `prisma/seed.js`)
+Tambahkan produk baru di `seed.js` untuk memperkaya katalog. Setelah itu jalankan ulang seeding:
+```bash
+docker cp backend/prisma/seed.js scanandgo-ai-integrated-backend-1:/app/prisma/seed.js
+docker exec -it scanandgo-ai-integrated-backend-1 npx prisma db push --force-reset
+docker exec -it scanandgo-ai-integrated-backend-1 node prisma/seed.js
+```
+
+---
+
+## 📁 Struktur Folder
+
+```
+ScanAndGo-AI-Integrated/
+├── ai-service/               # AI Service (FastAPI + YOLO)
+│   ├── app.py                # Main API
+│   ├── best.pt               # YOLO detection model
+│   ├── yolo11n-cls.pt        # Embedder model
+│   ├── embeddings.npy        # Reference embeddings
+│   ├── labels.npy            # Labels for embeddings
+│   ├── requirements.txt
+│   └── Dockerfile
+├── backend/                  # Backend (Node.js + Express + Prisma)
+│   ├── src/
+│   │   ├── server.js         # Main server
+│   │   ├── aiService.js      # AI client
+│   │   └── prisma.js         # DB client
+│   ├── prisma/
+│   │   ├── schema.prisma
+│   │   └── seed.js
+│   ├── public/references/    # Reference images (optional)
+│   ├── package.json
+│   └── Dockerfile
+├── frontend/                 # Frontend (React + Vite)
+│   ├── src/
+│   │   ├── main.js           # Core logic
+│   │   └── index.html
+│   ├── package.json
+│   └── Dockerfile
+├── docker-compose.yml
+└── README.md
+```
+
+---
+
+## 📝 Lisensi
+
+Proyek ini dikembangkan untuk kompetisi **COMPFEST 18 AIC 2026** oleh tim WKYM-Means. Hak cipta dilindungi undang-undang.
+
+---
+
+## 🙏 Ucapan Terima Kasih
+
+- **Tim COMPFEST** atas penyelenggaraan kompetisi.
+- **Dosen pembimbing** atas bimbingan dan arahan.
+- **Semua pihak** yang telah mendukung pengembangan proyek ini.
+
+---
+
+**Dibuat dengan oleh WKYM-MEANS — COMPFEST 18 AIC 2026**
+```
