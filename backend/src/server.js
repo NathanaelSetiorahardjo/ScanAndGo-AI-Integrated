@@ -19,6 +19,24 @@ app.post('/api/scan', async (req, res) => {
     if (!barcode) {
       return res.status(400).json({ success: false, message: "Barcode wajib dikirim." });
     }
+    
+  //   const mockProducts = {
+  //     '8886008101053': { sku: 'aqua', name: 'Aqua 600ml', price: 4000, barcode: '8886008101053' },
+  //     '89988662001': { sku: 'indomie', name: 'Indomie Goreng', price: 3500, barcode: '89988662001' },
+  //     '89910014140': { sku: 'oreo', name: 'Oreo Biscuit', price: 8000, barcode: '89910014140' },
+  //     '8991234567890': { sku: 'tehbotol', name: 'Teh Botol', price: 5000, barcode: '8991234567890' }, 
+  //   };
+
+  //   const product = mockProducts[barcode.trim()];
+  //   if (!product) {
+  //     return res.status(404).json({ success: false, message: `Produk barcode ${barcode} tidak terdaftar.` });
+  //   }
+
+  //   return res.json(product);
+  // } catch (error) {
+  //   console.error("Scan error:", error);
+  //   return res.status(500).json({ success: false, message: "Internal server error." });
+  // }
 
     const product = await prisma.product.findUnique({
       where: { barcode: String(barcode).trim() }

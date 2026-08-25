@@ -2,7 +2,7 @@ import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 import axios from "axios";
 
 // Alamat IP Host Backend
-const API_BASE_URL = "http://localhost:8080";
+const API_BASE_URL = "http://192.168.100.26:3000";
 
 let cart = [];
 let capturedBase64 = null;
